@@ -77,6 +77,14 @@ const Navbar = () => {
         <NavLink to='/' onClick={() => setOpen(false)}>
           <img className="h-9" src={assets.logo} alt="logo" />
         </NavLink>
+        {location.pathname === "/" && (
+          <NavLink
+            to="/seller"
+            className="ml-3 rounded-full border border-black px-3 py-1 text-xs md:text-sm font-medium text-black whitespace-nowrap transition hover:bg-black hover:text-white"
+          >
+            Seller Dashboard
+          </NavLink>
+        )}
         {/* Desktop Links */}
         <div className="hidden sm:flex items-center gap-6">
           {location.pathname !== "/" && (
@@ -220,6 +228,16 @@ const Navbar = () => {
         {/* Mobile Dropdown */}
         {open && (
           <div className="absolute top-[60px] left-0 w-full navbar-bg shadow-md py-4 flex flex-col items-start gap-2 px-5 text-base md:hidden">
+            {location.pathname === "/" && (
+              <NavLink
+                to="/seller"
+                onClick={() => setOpen(false)}
+                className="rounded-full border border-black px-3 py-1 text-xs font-medium text-black whitespace-nowrap transition hover:bg-black hover:text-white"
+              >
+                Seller Dashboard
+              </NavLink>
+            )}
+
             {location.pathname !== "/" && (
               <NavLink
                 to="/"

@@ -97,6 +97,7 @@ const Cart = () => {
         let tempArray = []
         for(const key in cartItems){
             const product = products.find((item)=>item._id === key)
+            if (!product) continue
             product.quantity = cartItems[key]
             tempArray.push(product)
         }
@@ -189,35 +190,41 @@ const Cart = () => {
                     <p className="text-center">{t("common.action")}</p>
                 </div>
 
-                {cartArray.map((product, index) => (
-                    <div key={index} className="grid grid-cols-[2fr_1fr_1fr] text-gray-500 items-center text-sm md:text-base font-medium pt-3">
-                        <div className="flex items-center md:gap-6 gap-3">
-                            <div onClick={()=>{
-                                navigate(`/products/${product.category.toLowerCase()}/${product._id}`); scrollTo(0,0)
-                            }} className="cursor-pointer w-24 h-24 flex items-center justify-center border border-gray-300 rounded">
-                                <img className="max-w-full h-full object-cover" src={product.image[0]} alt={product.name} />
-                            </div>
-                            <div>
-                                <p className="hidden md:block font-semibold">{product.name}</p>
-                                <div className="font-normal text-gray-500/70">
-                                    <p>{t("cart.weight")}: <span>{product.weight || t("common.na")}</span></p>
-                                    <div className='flex items-center'>
-                                        <p>{t("cart.qty")}:</p>
-                                        <select onChange={e => updateCartItem(product._id, Number(e.target.value))}  value={cartItems[product._id]} className='outline-none'>
-                                            {new Array(Math.max(cartItems[product._id], 9)).fill('').map((_, index) => (
-                                                <option key={index} value={index + 1}>{index + 1}</option>
-                                            ))}
-                                        </select>
+                {cartArray.map((product, index) => {
+                    const rawQuantity = Number(cartItems[product._id]);
+                    const safeQuantity = Number.isFinite(rawQuantity) && rawQuantity > 0 ? Math.floor(rawQuantity) : 1;
+                    const optionCount = Math.max(safeQuantity, 9);
+
+                    return (
+                        <div key={index} className="grid grid-cols-[2fr_1fr_1fr] text-gray-500 items-center text-sm md:text-base font-medium pt-3">
+                            <div className="flex items-center md:gap-6 gap-3">
+                                <div onClick={()=>{
+                                    navigate(`/products/${product.category.toLowerCase()}/${product._id}`); scrollTo(0,0)
+                                }} className="cursor-pointer w-24 h-24 flex items-center justify-center border border-gray-300 rounded">
+                                    <img className="max-w-full h-full object-cover" src={product.image[0]} alt={product.name} />
+                                </div>
+                                <div>
+                                    <p className="hidden md:block font-semibold">{product.name}</p>
+                                    <div className="font-normal text-gray-500/70">
+                                        <p>{t("cart.weight")}: <span>{product.weight || t("common.na")}</span></p>
+                                        <div className='flex items-center'>
+                                            <p>{t("cart.qty")}:</p>
+                                            <select onChange={e => updateCartItem(product._id, Number(e.target.value))} value={safeQuantity} className='outline-none'>
+                                                {Array.from({ length: optionCount }, (_, index) => (
+                                                    <option key={index} value={index + 1}>{index + 1}</option>
+                                                ))}
+                                            </select>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
+                            <p className="text-center">{currency}{product.offerPrice * product.quantity}</p>
+                            <button onClick={()=> removeFromCart(product._id)} className="cursor-pointer mx-auto">
+                                <img src={assets.remove_icon} alt="remove" className="inline-block w-6 h-6" />
+                            </button>
                         </div>
-                        <p className="text-center">{currency}{product.offerPrice * product.quantity}</p>
-                        <button onClick={()=> removeFromCart(product._id)} className="cursor-pointer mx-auto">
-                            <img src={assets.remove_icon} alt="remove" className="inline-block w-6 h-6" />
-                        </button>
-                    </div>)
-                )}
+                    )
+                })}
 
                 <button onClick={()=> {navigate("/products"); scrollTo(0,0)}} className="group cursor-pointer flex items-center mt-8 gap-2 text-primary font-medium">
                     <img className="group-hover:-translate-x-1 transition" src={assets.arrow_right_icon_colored} alt="arrow" />
