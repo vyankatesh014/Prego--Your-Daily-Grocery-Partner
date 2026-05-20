@@ -227,12 +227,12 @@ const ProjectWelcomeModal = ({ isOpen, onClose, onOpenSellerDemo, onViewFeatures
         onClick={onOpenInfo}
         whileHover={{ y: -3, scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
-        className="fixed bottom-4 right-4 z-[60] inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-white/90 px-4 py-3 text-sm font-semibold text-slate-800 shadow-[0_18px_50px_rgba(15,23,42,0.18)] backdrop-blur-xl transition hover:border-emerald-500/30 hover:bg-white sm:bottom-5 sm:right-5"
+        className="fixed bottom-20 right-4 z-[60] inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-white/90 p-2.5 text-sm font-semibold text-slate-800 shadow-[0_18px_50px_rgba(15,23,42,0.18)] backdrop-blur-xl transition hover:border-emerald-500/30 hover:bg-white sm:bottom-5 sm:right-5 sm:gap-2 sm:px-4 sm:py-3"
       >
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-lime-400 text-white shadow-md shadow-emerald-500/20">
           i
         </span>
-        Project Info
+        <span className="hidden sm:inline">Project Info</span>
       </motion.button>
     </>
   );

@@ -98,7 +98,6 @@ const CartWidget = () => {
                     e.stopPropagation();
                     setShowUserLogin(true);
                     setIsOpen(false); // Close mini cart if open
-                    setCartItems({}); // Clear cart items to hide floating cart
                   }}
                   className="bg-primary text-white px-3 md:px-4 py-2 rounded-full text-sm font-medium hover:bg-primary-dark transition whitespace-nowrap"
                 >
@@ -211,7 +210,6 @@ const CartWidget = () => {
                       onClick={() => {
                         setIsOpen(false);
                         setShowUserLogin(true);
-                        setCartItems({}); // Clear cart items to hide floating cart
                       }}
                       className="block w-full text-center bg-primary text-white py-3 rounded-full font-medium hover:bg-primary-dark transition"
                     >

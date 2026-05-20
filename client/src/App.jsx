@@ -46,7 +46,7 @@ const App = () => {
   return (
     <div className='text-default min-h-screen text-gray-700 bg-white'>
       {/* Navbar only for non-seller paths */}
-      {isSellerPath ? null : <Navbar />}
+      {isSellerPath || showUserLogin ? null : <Navbar />}
       {showUserLogin ? <Login /> : null}
       <ProjectWelcomeModal
         isOpen={isProjectWelcomeOpen}
@@ -86,7 +86,7 @@ const App = () => {
       {!isSellerPath && <Footer />}
 
       {/* Cart Widget */}
-      {!isSellerPath && <CartWidget />}
+      {!isSellerPath && !showUserLogin && <CartWidget />}
     </div>
   );
 };
