@@ -4,14 +4,17 @@ import Razorpay from "razorpay";
 import crypto from "node:crypto";
 import User from "../models/User.js";
 
-const calculateOrderAmount = async (items) => {
-    const amount = await items.reduce(async (acc, item) => {
+const calculateOrderAmount = async (items, deliveryFee = 0) => {
+    const subtotal = await items.reduce(async (acc, item) => {
         const product = await Product.findById(item.product);
         return (await acc) + product.offerPrice * item.quantity;
     }, 0);
 
-    // Add Tax Charge (2%)
-    return amount + Math.floor(amount * 0.02);
+    // Tax is 2% on subtotal only
+    const tax = Math.floor(subtotal * 0.02);
+
+    // Total = subtotal + deliveryFee + tax
+    return subtotal + Number(deliveryFee || 0) + tax;
 };
 
 // Place Order COD : /api/order/cod
@@ -21,7 +24,8 @@ export const placeOrderCOD = async (req, res) => {
         if (!address || items.length === 0) {
             return res.json({ success: false, message: "Invalid data" })
         }
-        const amount = await calculateOrderAmount(items);
+        const { deliveryFee } = req.body;
+        const amount = await calculateOrderAmount(items, deliveryFee);
 
         await Order.create({
             userId,
@@ -50,7 +54,8 @@ export const placeOrderRazorpay = async (req, res) => {
             return res.json({ success: false, message: "Razorpay is not configured" });
         }
 
-        const amount = await calculateOrderAmount(items);
+        const { deliveryFee } = req.body;
+        const amount = await calculateOrderAmount(items, deliveryFee);
 
         const order = await Order.create({
             userId,

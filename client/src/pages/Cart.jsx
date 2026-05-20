@@ -21,7 +21,7 @@ const Cart = () => {
     const [addresses, setAddresses] = useState([])
     const [showAddress, setShowAddress] = useState(false)
     const [selectedAddress, setSelectedAddress] = useState(null)
-    const [paymentOption, setPaymentOption] = useState("COD")
+    const [paymentOption, setPaymentOption] = useState("Online")
 
     const cleanupFailedOnlineOrder = async (orderId) => {
         if (!orderId) return;
@@ -128,11 +128,12 @@ const Cart = () => {
             }
 
             // Place Order with COD
-            if(paymentOption === "COD"){
+                if(paymentOption === "COD"){
                 const {data} = await axios.post('/api/order/cod', {
                     userId: user._id,
                     items: cartArray.map(item=> ({product: item._id, quantity: item.quantity})),
-                    address: selectedAddress._id
+                    address: selectedAddress._id,
+                    deliveryFee: getDeliveryFee()
                 })
 
                 if(data.success){
@@ -147,7 +148,8 @@ const Cart = () => {
                 const {data} = await axios.post('/api/order/razorpay', {
                     userId: user._id,
                     items: cartArray.map(item=> ({product: item._id, quantity: item.quantity})),
-                    address: selectedAddress._id
+                    address: selectedAddress._id,
+                    deliveryFee: getDeliveryFee()
                 })
 
                 if(data.success){
@@ -275,8 +277,9 @@ const Cart = () => {
                     <p className="text-sm font-medium uppercase mt-6">{t("cart.paymentMethod")}</p>
 
                     <select onChange={e => setPaymentOption(e.target.value)} className="w-full border border-gray-300 bg-white px-3 py-2 mt-2 outline-none">
-                        <option value="COD">{t("cart.cod")}</option>
                         <option value="Online">{t("cart.online")}</option>
+                        <option value="COD">{t("cart.cod")}</option>
+                        
                     </select>
                 </div>
 

@@ -22,17 +22,39 @@ import ProductList from './pages/seller/ProductList';
 import Orders from './pages/seller/Orders';
 import Loading from './components/Loading';
 import CartWidget from './components/CartWidget';
+import ProjectWelcomeModal from './components/ProjectWelcomeModal';
+import { useEffect, useState } from 'react';
 
 const App = () => {
   const location = useLocation();   // 👈 use location
   const isSellerPath = location.pathname.includes("seller");
   const { showUserLogin, isSeller } = useAppContext();
+  const [isProjectWelcomeOpen, setIsProjectWelcomeOpen] = useState(false);
+
+  useEffect(() => {
+    const seenWelcome = window.localStorage.getItem("prego-project-welcome-seen") === "true";
+    if (!seenWelcome) {
+      setIsProjectWelcomeOpen(true);
+    }
+  }, []);
+
+  const closeProjectWelcome = () => {
+    window.localStorage.setItem("prego-project-welcome-seen", "true");
+    setIsProjectWelcomeOpen(false);
+  };
 
   return (
     <div className='text-default min-h-screen text-gray-700 bg-white'>
       {/* Navbar only for non-seller paths */}
       {isSellerPath ? null : <Navbar />}
       {showUserLogin ? <Login /> : null}
+      <ProjectWelcomeModal
+        isOpen={isProjectWelcomeOpen}
+        onClose={closeProjectWelcome}
+        onOpenSellerDemo={closeProjectWelcome}
+        onViewFeatures={closeProjectWelcome}
+        onOpenInfo={() => setIsProjectWelcomeOpen(true)}
+      />
 
       <Toaster />
 
