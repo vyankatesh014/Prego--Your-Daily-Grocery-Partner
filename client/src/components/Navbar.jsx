@@ -37,7 +37,7 @@ const Navbar = () => {
     { key: "nav.spices", path: "/products/spices" },
     { key: "nav.biscuitsCookies", path: "/products/Biscuits" },
   ];
-
+// Note: The bottom navbar is hidden on the health-picks page as per the requirement. This is handled in the JSX return statement.
   const logout = async () => {
     try {
       const { data } = await axios.get("/api/user/logout");
