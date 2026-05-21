@@ -41,10 +41,22 @@ export const sellerLogin = async (req, res) =>{
 // Seller isAuth : /api/seller/is-auth
 export const isSellerAuth = async (req, res)=>{
     try {
+        const token = req.cookies?.sellerToken;
+
+        if (!token) {
+            return res.json({ success: false, message: 'Not Authorized' })
+        }
+
+        const tokenDecode = jwt.verify(token, process.env.JWT_SECRET)
+
+        if (tokenDecode.email !== process.env.SELLER_EMAIL) {
+            return res.json({ success: false, message: 'Not Authorized' })
+        }
+
         return res.json({success: true})
     } catch (error) {
         console.log(error.message);
-        res.json({ success: false, message: error.message });
+        res.json({ success: false, message: 'Not Authorized' });
     }
 }
 

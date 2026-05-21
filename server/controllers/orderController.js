@@ -297,6 +297,7 @@ export const getUserOrders = async (
             ],
         })
             .populate("items.product")
+            .populate("address")
             .sort({ createdAt: -1 });
 
         return res.status(200).json({
@@ -324,6 +325,7 @@ export const getAllOrders = async (
             ],
         })
             .populate("items.product")
+            .populate("address")
             .sort({ createdAt: -1 });
 
         return res.status(200).json({

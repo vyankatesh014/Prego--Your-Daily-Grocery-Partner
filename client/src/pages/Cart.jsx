@@ -4,15 +4,7 @@ import { assets } from "../assets/assets";
 import toast from "react-hot-toast";
 
 const loadRazorpayScript = () => {
-    if (globalThis.Razorpay) return Promise.resolve(true);
-
-    return new Promise((resolve) => {
-        const script = document.createElement("script");
-        script.src = "https://checkout.razorpay.com/v1/checkout.js";
-        script.onload = () => resolve(true);
-        script.onerror = () => resolve(false);
-        document.body.appendChild(script);
-    });
+    return Promise.resolve(Boolean(globalThis.Razorpay));
 };
 
 const Cart = () => {
@@ -127,12 +119,14 @@ const Cart = () => {
                 return toast.error(t("cart.selectAddress"))
             }
 
+            const orderAddress = selectedAddress._id || selectedAddress.street || selectedAddress
+
             // Place Order with COD
                 if(paymentOption === "COD"){
                 const {data} = await axios.post('/api/order/cod', {
                     userId: user._id,
                     items: cartArray.map(item=> ({product: item._id, quantity: item.quantity})),
-                    address: selectedAddress._id,
+                    address: orderAddress,
                     deliveryFee: getDeliveryFee()
                 })
 
@@ -148,7 +142,7 @@ const Cart = () => {
                 const {data} = await axios.post('/api/order/razorpay', {
                     userId: user._id,
                     items: cartArray.map(item=> ({product: item._id, quantity: item.quantity})),
-                    address: selectedAddress._id,
+                    address: orderAddress,
                     deliveryFee: getDeliveryFee()
                 })
 

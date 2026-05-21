@@ -82,18 +82,24 @@ export const login = async (req, res)=>{
 // Check Auth : /api/user/is-auth
 export const isAuth = async (req, res)=>{
     try {
-        const userId = req.userId;
-        const user = await User.findById(userId).select("-password")
+        const token = req.cookies?.token;
+
+        if (!token) {
+            return res.json({ success: false, message: 'Not Authorized' })
+        }
+
+        const tokenDecode = jwt.verify(token, process.env.JWT_SECRET)
+        const user = await User.findById(tokenDecode.id).select("-password")
 
         if (!user) {
-            return res.status(404).json({success: false, message: 'User not found'})
+            return res.json({success: false, message: 'Not Authorized'})
         }
 
         return res.json({success: true, user})
 
     } catch (error) {
         console.log(error.message);
-        res.json({ success: false, message: error.message });
+        res.json({ success: false, message: 'Not Authorized' });
     }
 }
 
