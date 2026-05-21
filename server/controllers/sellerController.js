@@ -17,6 +17,10 @@ const clearSellerTokenCookieOptions = {
     path: '/',
 };
 
+export const verifySellerSession = (req, res) => {
+    return res.json({ success: true, sellerEmail: req.sellerEmail });
+};
+
 // Login Seller : /api/seller/login
 
 export const sellerLogin = async (req, res) =>{
@@ -53,7 +57,7 @@ export const isSellerAuth = async (req, res)=>{
             return res.json({ success: false, message: 'Not Authorized' })
         }
 
-        return res.json({success: true})
+        return verifySellerSession(req, res);
     } catch (error) {
         console.log(error.message);
         res.json({ success: false, message: 'Not Authorized' });
