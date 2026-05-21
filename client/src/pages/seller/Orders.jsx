@@ -7,6 +7,17 @@ const Orders = () => {
     const {currency, axios, t} = useAppContext()
     const [orders, setOrders] = useState([])
 
+    const getAddressLabel = (address) => {
+        if (!address) return "-";
+        if (typeof address === "string") return address;
+
+        const firstLine = [address.firstName, address.lastName].filter(Boolean).join(" ");
+        const secondLine = [address.street, address.city].filter(Boolean).join(", ");
+        const thirdLine = [address.state, address.zipcode].filter(Boolean).join(", ");
+
+        return [firstLine, secondLine, thirdLine, address.phone].filter(Boolean).join(" | ") || "-";
+    };
+
     const fetchOrders = async () =>{
         try {
             const { data } = await axios.get('/api/order/seller');
@@ -56,11 +67,7 @@ const Orders = () => {
 
                             <div className="flex-1 min-w-0">
                                 <p className="text-xs md:text-sm font-medium text-gray-900 mb-1">{t("seller.deliveryTo")}</p>
-                                <p className='text-xs md:text-sm text-black font-semibold'>
-                                    {order?.address?.firstName || ""} {order?.address?.lastName || ""}</p>
-                                <p className="text-xs md:text-sm text-gray-600 truncate">{order?.address?.street || "-"}, {order?.address?.city || "-"}</p>
-                                <p className="text-xs md:text-sm text-gray-600"> {order?.address?.state || "-"}, {order?.address?.zipcode || "-"}</p>
-                                <p className="text-xs md:text-sm text-gray-600">{order?.address?.phone || "-"}</p>
+                                <p className="text-xs md:text-sm text-gray-700 break-words">{getAddressLabel(order?.address)}</p>
                             </div>
                         </div>
 

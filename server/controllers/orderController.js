@@ -3,6 +3,7 @@ import Product from "../models/Product.js";
 import Razorpay from "razorpay";
 import crypto from "node:crypto";
 import User from "../models/User.js";
+import Address from "../models/Address.js";
 
 // ================= CALCULATE ORDER AMOUNT =================
 const calculateOrderAmount = async (items, deliveryFee = 0) => {
@@ -26,6 +27,40 @@ const calculateOrderAmount = async (items, deliveryFee = 0) => {
         Math.round((subtotal + tax + df) * 100) / 100;
 
     return total;
+};
+
+const isObjectIdString = (value) => {
+    return typeof value === "string" && /^[a-f\d]{24}$/i.test(value);
+};
+
+const hydrateOrderAddresses = async (orders) => {
+    const addressIds = [
+        ...new Set(
+            orders
+                .map((order) => order.address)
+                .filter(isObjectIdString)
+        ),
+    ];
+
+    const addressDocs = addressIds.length
+        ? await Address.find({ _id: { $in: addressIds } }).lean()
+        : [];
+
+    const addressMap = new Map(
+        addressDocs.map((address) => [address._id.toString(), address])
+    );
+
+    return orders.map((order) => {
+        const plainOrder = order.toObject ? order.toObject() : order;
+        const addressValue = plainOrder.address;
+
+        if (isObjectIdString(addressValue)) {
+            plainOrder.address =
+                addressMap.get(addressValue) ?? addressValue;
+        }
+
+        return plainOrder;
+    });
 };
 
 // ================= PLACE ORDER COD =================
@@ -297,12 +332,13 @@ export const getUserOrders = async (
             ],
         })
             .populate("items.product")
-            .populate("address")
             .sort({ createdAt: -1 });
+
+        const hydratedOrders = await hydrateOrderAddresses(orders);
 
         return res.status(200).json({
             success: true,
-            orders,
+            orders: hydratedOrders,
         });
     } catch (error) {
         return res.status(500).json({
@@ -325,12 +361,13 @@ export const getAllOrders = async (
             ],
         })
             .populate("items.product")
-            .populate("address")
             .sort({ createdAt: -1 });
+
+        const hydratedOrders = await hydrateOrderAddresses(orders);
 
         return res.status(200).json({
             success: true,
-            orders,
+            orders: hydratedOrders,
         });
     } catch (error) {
         return res.status(500).json({
