@@ -2,6 +2,23 @@ import User from "../models/User.js";
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
+const isProduction = process.env.NODE_ENV === 'production';
+
+const tokenCookieOptions = {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? 'none' : 'lax',
+    path: '/',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+};
+
+const clearTokenCookieOptions = {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? 'none' : 'lax',
+    path: '/',
+};
+
 // Register User : /api/user/register
 export const register = async (req, res)=>{
     try {
@@ -22,14 +39,9 @@ export const register = async (req, res)=>{
 
         const token = jwt.sign({id: user._id}, process.env.JWT_SECRET, {expiresIn: '7d'});
 
-        res.cookie('token', token, {
-            httpOnly: true, // Prevent JavaScript to access cookie
-            secure: process.env.NODE_ENV === 'production', // Use secure cookies in production
-            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'strict', // CSRF protection
-            maxAge: 7 * 24 * 60 * 60 * 1000, // Cookie expiration time
-        })
+        res.cookie('token', token, tokenCookieOptions)
 
-        return res.json({success: true, user: {email: user.email, name: user.name, address: user.address}})
+        return res.json({success: true, user: {email: user.email, name: user.name, address: user.address, cartItems: user.cartItems}})
     } catch (error) {
         console.log(error.message);
         res.json({ success: false, message: error.message });
@@ -57,14 +69,9 @@ export const login = async (req, res)=>{
 
         const token = jwt.sign({id: user._id}, process.env.JWT_SECRET, {expiresIn: '7d'});
 
-        res.cookie('token', token, {
-            httpOnly: true, 
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'strict',
-            maxAge: 7 * 24 * 60 * 60 * 1000,
-        })
+        res.cookie('token', token, tokenCookieOptions)
 
-        return res.json({success: true, user: {email: user.email, name: user.name}})
+        return res.json({success: true, user: {email: user.email, name: user.name, address: user.address, cartItems: user.cartItems}})
     } catch (error) {
         console.log(error.message);
         res.json({ success: false, message: error.message });
@@ -75,8 +82,13 @@ export const login = async (req, res)=>{
 // Check Auth : /api/user/is-auth
 export const isAuth = async (req, res)=>{
     try {
-        const { userId } = req.body;
+        const userId = req.userId;
         const user = await User.findById(userId).select("-password")
+
+        if (!user) {
+            return res.status(404).json({success: false, message: 'User not found'})
+        }
+
         return res.json({success: true, user})
 
     } catch (error) {
@@ -89,11 +101,7 @@ export const isAuth = async (req, res)=>{
 
 export const logout = async (req, res)=>{
     try {
-        res.clearCookie('token', {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'strict',
-        });
+        res.clearCookie('token', clearTokenCookieOptions);
         return res.json({ success: true, message: "Logged Out" })
     } catch (error) {
         console.log(error.message);

@@ -13,15 +13,18 @@ import orderRouter from './routes/orderRoute.js';
 
 const app = express();
 const port = process.env.PORT || 4000;
+const isProduction = process.env.NODE_ENV === 'production';
+
+app.disable('x-powered-by');
 
 await connectDB()
 await connectCloudinary()
 
 const configuredOrigins = [
-    'http://localhost:5173',
     process.env.CLIENT_URL,
     process.env.FRONTEND_URL,
     ...(process.env.CORS_ORIGINS || '').split(',').map((origin) => origin.trim()),
+    ...(isProduction ? [] : ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:4173']),
 ].filter(Boolean)
 
 const normalizeOrigin = (origin) => {
@@ -33,29 +36,44 @@ const normalizeOrigin = (origin) => {
 }
 
 const allowedOrigins = new Set(configuredOrigins.map(normalizeOrigin).filter(Boolean))
+const allowVercelPreview = process.env.ALLOW_VERCEL_PREVIEW === 'true'
 
 const isAllowedOrigin = (origin) => {
     const normalized = normalizeOrigin(origin)
     if (!normalized) return false
     if (allowedOrigins.has(normalized)) return true
 
-    // Allow Vercel preview deployments for this frontend.
-    return /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalized)
+    // Optional: allow Vercel preview deployments when explicitly enabled.
+    if (allowVercelPreview) {
+        return /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalized)
+    }
+
+    return false
 }
 
-// Middleware configuration
-app.use(express.json());
-app.use(cookieParser());
-app.use(cors({
+const corsOptions = {
     origin: (origin, callback) => {
-        if (!origin || isAllowedOrigin(origin)) {
+        // Allow non-browser requests (no Origin header).
+        if (!origin) {
+            return callback(null, true)
+        }
+
+        if (isAllowedOrigin(origin)) {
             return callback(null, true)
         }
 
         return callback(new Error(`Not allowed by CORS: ${origin}`))
     },
     credentials: true,
-}));
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+}
+
+// Middleware configuration
+app.use(express.json());
+app.use(cookieParser());
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 
 
 app.get('/', (req, res) => res.send("API is Working"));

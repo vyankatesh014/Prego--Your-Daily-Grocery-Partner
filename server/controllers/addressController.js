@@ -4,7 +4,13 @@ import Address from "../models/Address.js"
 // Add Address : /api/address/add
 export const addAddress = async(req, res)=>{
     try {
-        const { address, userId } = req.body
+        const userId = req.userId || req.body.userId
+        const { address } = req.body
+
+        if (!userId) {
+            return res.status(401).json({ success: false, message: 'Not Authorized' })
+        }
+
         await Address.create({...address, userId})
         res.json({success: true, message: "Address added successfully"})
     } catch (error) {
@@ -16,7 +22,12 @@ export const addAddress = async(req, res)=>{
 // Get Address : /api/address/get
 export const getAddress = async(req, res)=>{
     try {
-        const { userId } = req.body
+        const userId = req.userId || req.body.userId
+
+        if (!userId) {
+            return res.status(401).json({ success: false, message: 'Not Authorized' })
+        }
+
         const addresses = await Address.find({userId})
         res.json({success: true, addresses})
     } catch (error) {

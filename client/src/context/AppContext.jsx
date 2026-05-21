@@ -4,9 +4,11 @@ import { dummyProducts } from "../assets/assets";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { translations } from "../i18n/translations";
+import { axiosDefaults } from "../config/config";
 
-axios.defaults.withCredentials = true;
-axios.defaults.baseURL = import.meta.env.VITE_BACKEND_URL;
+axios.defaults.withCredentials = axiosDefaults.withCredentials;
+axios.defaults.baseURL = axiosDefaults.baseURL;
+axios.defaults.headers.common['Content-Type'] = axiosDefaults.headers['Content-Type'];
 
 export const AppContext = createContext();
 
@@ -62,8 +64,9 @@ export const AppContextProvider = ({children})=>{
         }
     } catch (error) {
         setIsSeller(false);
-        console.error("Error fetching seller status:", error);
-        toast.error(error.message || "Failed to fetch seller status");
+        if (import.meta.env.DEV) {
+            console.error("Error fetching seller status:", error);
+        }
     }
   }
 
@@ -73,11 +76,17 @@ const fetchUser = async ()=>{
         const {data} = await axios.get('/api/user/is-auth');
         if (data.success){
             setUser(data.user)
-            setCartItems(data.user.cartItems)
+            setCartItems(data.user.cartItems || {})
+        } else {
+            setUser(null)
+            setCartItems({})
         }
     } catch (error) {
         setUser(null)
-        toast.error(error.message || "Failed to fetch user data")
+        setCartItems({})
+        if (import.meta.env.DEV) {
+            console.error("Error fetching user status:", error)
+        }
     }
 }
 

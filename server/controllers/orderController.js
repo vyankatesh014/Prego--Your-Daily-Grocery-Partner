@@ -1,7 +1,7 @@
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
 import Razorpay from "razorpay";
-import crypto from "crypto";
+import crypto from "node:crypto";
 import User from "../models/User.js";
 
 // ================= CALCULATE ORDER AMOUNT =================
@@ -31,7 +31,12 @@ const calculateOrderAmount = async (items, deliveryFee = 0) => {
 // ================= PLACE ORDER COD =================
 export const placeOrderCOD = async (req, res) => {
     try {
-        const { userId, items, address, deliveryFee } = req.body;
+        const userId = req.userId || req.body.userId;
+        const { items, address, deliveryFee } = req.body;
+
+        if (!userId) {
+            return res.status(401).json({ success: false, message: 'Not Authorized' });
+        }
 
         if (!address || !items || items.length === 0) {
             return res.status(400).json({
@@ -77,12 +82,12 @@ export const placeOrderCOD = async (req, res) => {
 // ================= PLACE ORDER RAZORPAY =================
 export const placeOrderRazorpay = async (req, res) => {
     try {
-        const {
-            userId,
-            items,
-            address,
-            deliveryFee,
-        } = req.body;
+        const userId = req.userId || req.body.userId;
+        const { items, address, deliveryFee } = req.body;
+
+        if (!userId) {
+            return res.status(401).json({ success: false, message: 'Not Authorized' });
+        }
 
         if (!address || !items || items.length === 0) {
             return res.status(400).json({
@@ -278,7 +283,11 @@ export const getUserOrders = async (
     res
 ) => {
     try {
-        const { userId } = req.body;
+        const userId = req.userId || req.body.userId;
+
+        if (!userId) {
+            return res.status(401).json({ success: false, message: 'Not Authorized' });
+        }
 
         const orders = await Order.find({
             userId,
